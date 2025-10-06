@@ -140,4 +140,9 @@ ehthumbs.db
 Thumbs.db
 
 # Data directory
-data/
+data/dataset/
+data/logs/
+data/temp/
+
+# Unnessesary files
+src/dataset/dataset_test.py
