@@ -68,4 +68,4 @@ git clone https://github.com/UgryumovAV/CNNs.git
 pip install -r requirements.txt
 
 # Starting the training process
-python -m main.py --model lenet
+python -m src.main --model lenet
