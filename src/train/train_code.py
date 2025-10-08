@@ -1,19 +1,32 @@
 import datetime
+from pathlib import Path
 
 import torch
 import torch.nn as nn
 import torch.optim as optim
-from torch.utils.data import DataLoader
+# from torch.utils.data import DataLoader
 from torchvision import transforms
 
-from src.dataset.dataset_code import ImageDataset
+from src.dataset.dataset_code import BalancedDataLoader, ImageDataset
+from src.metrics.metrics import calculate_metrics, plot_metrics_subplots
 from src.models.AlexNet import AlexNet
 from src.models.EfficientNet import EfficientNet
 from src.models.LeNet import LeNetRGB
 from src.models.ResNet import resnet50
+from src.tools.path_tools import create_log_file
 
 
-def train_lenet(train_path, val_path, test_path):
+def train_lenet(
+        train_path: str | Path,
+        val_path: str | Path,
+        test_path: str | Path,
+        epochs: int
+) -> None:
+    model_name = "lenet"
+
+    # Set log file
+    log_file = create_log_file(model_name)
+
     # Set device
     device = torch.device("cuda" if torch.cuda.is_available() else "cpu")
     print(f"Using device: {device}")
@@ -21,7 +34,6 @@ def train_lenet(train_path, val_path, test_path):
     # Hyperparameters
     batch_size = 1024
     learning_rate = 0.01
-    epochs = 50
 
     # Data transformations
     transformations_train = transforms.Compose([
@@ -59,20 +71,32 @@ def train_lenet(train_path, val_path, test_path):
     )
 
     # Create data loaders
-    train_loader = DataLoader(
+    # train_loader = DataLoader(
+    #     train_dataset,
+    #     batch_size=batch_size,
+    #     shuffle=True,
+    # )
+    # val_loader = DataLoader(
+    #     val_dataset,
+    #     batch_size=batch_size,
+    #     shuffle=False,
+    # )
+    # test_loader = DataLoader(
+    #     test_dataset,
+    #     batch_size=1,
+    #     shuffle=False,
+    # )
+    balanced_train_loader = BalancedDataLoader(
         train_dataset,
         batch_size=batch_size,
-        shuffle=True,
     )
-    val_loader = DataLoader(
+    balanced_val_loader = BalancedDataLoader(
         val_dataset,
         batch_size=batch_size,
-        shuffle=False,
     )
-    test_loader = DataLoader(
+    balanced_test_loader = BalancedDataLoader(
         test_dataset,
-        batch_size=1,
-        shuffle=False,
+        batch_size=batch_size,
     )
 
     # Initialize model, loss function, and optimizer
@@ -83,16 +107,31 @@ def train_lenet(train_path, val_path, test_path):
     train(
         device=device,
         epochs=epochs,
-        train_loader=train_loader,
-        val_loader=val_loader,
-        test_loader=test_loader,
+        # train_loader=train_loader,
+        # val_loader=val_loader,
+        # test_loader=test_loader,
+        train_loader=balanced_train_loader,
+        val_loader=balanced_val_loader,
+        test_loader=balanced_test_loader,
         model=model,
         criterion=criterion,
-        optimizer=optimizer
+        optimizer=optimizer,
+        log_file=log_file,
+        model_name=model_name
     )
 
 
-def train_alexnet(train_path, val_path, test_path):
+def train_alexnet(
+        train_path: str | Path,
+        val_path: str | Path,
+        test_path: str | Path,
+        epochs: int
+) -> None:
+    model_name = "alexnet"
+
+    # Set log file
+    log_file = create_log_file(model_name)
+
     # Set device
     device = torch.device("cuda" if torch.cuda.is_available() else "cpu")
     print(f"Using device: {device}")
@@ -100,7 +139,6 @@ def train_alexnet(train_path, val_path, test_path):
     # Hyperparameters
     batch_size = 1024
     learning_rate = 0.0001
-    epochs = 50
 
     # Data transformations
     transformations_train = transforms.Compose([
@@ -138,20 +176,32 @@ def train_alexnet(train_path, val_path, test_path):
     )
 
     # Create data loaders
-    train_loader = DataLoader(
+    # train_loader = DataLoader(
+    #     train_dataset,
+    #     batch_size=batch_size,
+    #     shuffle=True,
+    # )
+    # val_loader = DataLoader(
+    #     val_dataset,
+    #     batch_size=batch_size,
+    #     shuffle=False,
+    # )
+    # test_loader = DataLoader(
+    #     test_dataset,
+    #     batch_size=1,
+    #     shuffle=False,
+    # )
+    balanced_train_loader = BalancedDataLoader(
         train_dataset,
         batch_size=batch_size,
-        shuffle=True,
     )
-    val_loader = DataLoader(
+    balanced_val_loader = BalancedDataLoader(
         val_dataset,
         batch_size=batch_size,
-        shuffle=False,
     )
-    test_loader = DataLoader(
+    balanced_test_loader = BalancedDataLoader(
         test_dataset,
-        batch_size=1,
-        shuffle=False,
+        batch_size=batch_size,
     )
 
     # Initialize model, loss function, and optimizer
@@ -163,16 +213,31 @@ def train_alexnet(train_path, val_path, test_path):
     train(
         device=device,
         epochs=epochs,
-        train_loader=train_loader,
-        val_loader=val_loader,
-        test_loader=test_loader,
+        # train_loader=train_loader,
+        # val_loader=val_loader,
+        # test_loader=test_loader,
+        train_loader=balanced_train_loader,
+        val_loader=balanced_val_loader,
+        test_loader=balanced_test_loader,
         model=model,
         criterion=criterion,
-        optimizer=optimizer
+        optimizer=optimizer,
+        log_file=log_file,
+        model_name=model_name
     )
 
 
-def train_resnet50(train_path, val_path, test_path):
+def train_resnet50(
+        train_path: str | Path,
+        val_path: str | Path,
+        test_path: str | Path,
+        epochs: int
+) -> None:
+    model_name = "resnet"
+
+    # Set log file
+    log_file = create_log_file(model_name)
+
     # Set device
     device = torch.device("cuda" if torch.cuda.is_available() else "cpu")
     print(f"Using device: {device}")
@@ -180,7 +245,6 @@ def train_resnet50(train_path, val_path, test_path):
     # Hyperparameters
     batch_size = 128
     learning_rate = 0.0001
-    epochs = 50
 
     # Data transformations
     transformations_train = transforms.Compose([
@@ -218,20 +282,32 @@ def train_resnet50(train_path, val_path, test_path):
     )
 
     # Create data loaders
-    train_loader = DataLoader(
+    # train_loader = DataLoader(
+    #     train_dataset,
+    #     batch_size=batch_size,
+    #     shuffle=True,
+    # )
+    # val_loader = DataLoader(
+    #     val_dataset,
+    #     batch_size=batch_size,
+    #     shuffle=False,
+    # )
+    # test_loader = DataLoader(
+    #     test_dataset,
+    #     batch_size=1,
+    #     shuffle=False,
+    # )
+    balanced_train_loader = BalancedDataLoader(
         train_dataset,
         batch_size=batch_size,
-        shuffle=True,
     )
-    val_loader = DataLoader(
+    balanced_val_loader = BalancedDataLoader(
         val_dataset,
         batch_size=batch_size,
-        shuffle=False,
     )
-    test_loader = DataLoader(
+    balanced_test_loader = BalancedDataLoader(
         test_dataset,
-        batch_size=1,
-        shuffle=False,
+        batch_size=batch_size,
     )
 
     # Initialize model, loss function, and optimizer
@@ -242,16 +318,31 @@ def train_resnet50(train_path, val_path, test_path):
     train(
         device=device,
         epochs=epochs,
-        train_loader=train_loader,
-        val_loader=val_loader,
-        test_loader=test_loader,
+        # train_loader=train_loader,
+        # val_loader=val_loader,
+        # test_loader=test_loader,
+        train_loader=balanced_train_loader,
+        val_loader=balanced_val_loader,
+        test_loader=balanced_test_loader,
         model=model,
         criterion=criterion,
-        optimizer=optimizer
+        optimizer=optimizer,
+        log_file=log_file,
+        model_name=model_name
     )
 
 
-def train_efficientnet(train_path, val_path, test_path):
+def train_efficientnet(
+        train_path: str | Path,
+        val_path: str | Path,
+        test_path: str | Path,
+        epochs: int
+) -> None:
+    model_name = "efficientnet"
+
+    # Set log file
+    log_file = create_log_file(model_name)
+
     # Set device
     device = torch.device("cuda" if torch.cuda.is_available() else "cpu")
     print(f"Using device: {device}")
@@ -259,7 +350,6 @@ def train_efficientnet(train_path, val_path, test_path):
     # Hyperparameters
     batch_size = 128
     learning_rate = 0.0001
-    epochs = 50
 
     # Data transformations
     transformations_train = transforms.Compose([
@@ -297,20 +387,32 @@ def train_efficientnet(train_path, val_path, test_path):
     )
 
     # Create data loaders
-    train_loader = DataLoader(
+    # train_loader = DataLoader(
+    #     train_dataset,
+    #     batch_size=batch_size,
+    #     shuffle=True,
+    # )
+    # val_loader = DataLoader(
+    #     val_dataset,
+    #     batch_size=batch_size,
+    #     shuffle=False,
+    # )
+    # test_loader = DataLoader(
+    #     test_dataset,
+    #     batch_size=1,
+    #     shuffle=False,
+    # )
+    balanced_train_loader = BalancedDataLoader(
         train_dataset,
         batch_size=batch_size,
-        shuffle=True,
     )
-    val_loader = DataLoader(
+    balanced_val_loader = BalancedDataLoader(
         val_dataset,
         batch_size=batch_size,
-        shuffle=False,
     )
-    test_loader = DataLoader(
+    balanced_test_loader = BalancedDataLoader(
         test_dataset,
-        batch_size=1,
-        shuffle=False,
+        batch_size=batch_size,
     )
 
     # Initialize model, loss function, and optimizer
@@ -321,12 +423,17 @@ def train_efficientnet(train_path, val_path, test_path):
     train(
         device=device,
         epochs=epochs,
-        train_loader=train_loader,
-        val_loader=val_loader,
-        test_loader=test_loader,
+        # train_loader=train_loader,
+        # val_loader=val_loader,
+        # test_loader=test_loader,
+        train_loader=balanced_train_loader,
+        val_loader=balanced_val_loader,
+        test_loader=balanced_test_loader,
         model=model,
         criterion=criterion,
-        optimizer=optimizer
+        optimizer=optimizer,
+        log_file=log_file,
+        model_name=model_name
     )
 
 
@@ -338,8 +445,18 @@ def train(
         test_loader,
         model,
         criterion,
-        optimizer
+        optimizer,
+        log_file,
+        model_name: str
 ) -> None:
+    validation_metrics = {
+        "accuracy": list(),
+        "precision": list(),
+        "recall": list(),
+        "f1_micro": list(),
+        "f1_macro": list(),
+        "roc_auc": list(),
+    }
     # Training loop
     for epoch in range(epochs):
         start_time = datetime.datetime.now()
@@ -373,8 +490,17 @@ def train(
         correct = 0
         total = 0
 
+        accuracy = 0
+        precision = 0
+        recall = 0
+        f1_micro = 0
+        f1_macro = 0
+        roc_auc = 0
+        batch_numbers = 0
+
         with torch.no_grad():
             for data, target in val_loader:
+                batch_numbers += 1
                 data, target = data.to(device), target.to(device)
                 outputs = model(data)
                 loss = criterion(outputs, target)
@@ -384,12 +510,46 @@ def train(
                 total += target.size(0)
                 correct += (predicted == target).sum().item()
 
+                result_metrics = calculate_metrics(outputs.data, target)
+                accuracy += result_metrics.accuracy
+                precision += result_metrics.precision
+                recall += result_metrics.recall
+                f1_micro += result_metrics.f1_micro
+                f1_macro += result_metrics.f1_macro
+                roc_auc += result_metrics.roc_auc
+
+
         end_time = datetime.datetime.now()
-        print(f'Epoch: {epoch + 1}/{epochs} | '
-              f'Training Loss: {running_loss / len(train_loader):.4f} | '
-              f'Validation Loss: {val_loss / len(val_loader):.4f} | '
-              f'Validation Accuracy: {100 * correct / total:.2f}% | '
-              f'Time: {end_time - start_time}')
+
+        total_accuracy = accuracy / batch_numbers
+        total_precision = precision / batch_numbers
+        total_recall = recall / batch_numbers
+        total_f1_micro = f1_micro / batch_numbers
+        total_f1_macro = f1_macro / batch_numbers
+        total_roc_auc = roc_auc / batch_numbers
+        result_string = (
+            f'Epoch: {epoch + 1}/{epochs} | '
+            f'Time: {end_time - start_time} | '
+            f'Training Loss: {running_loss / len(train_loader):.3f} | '
+            f'Validation Loss: {val_loss / len(val_loader):.3f} | '
+            # f'Validation Accuracy: {100 * correct / total:.3f}% | '
+            
+            f'Validation Accuracy: {total_accuracy:.3f}% | '
+            f'Precision: {total_precision:.3f} | '
+            f'Recall: {total_recall:.3f} | '
+            f'F1-Micro: {total_f1_micro:.3f} | '
+            f'F1-Macro: {total_f1_macro:.3f} | '
+            f'ROC-AUC: {total_roc_auc:.3f}'
+        )
+        print(result_string)
+        log_file.write(result_string + "\n")
+        validation_metrics["accuracy"].append(total_accuracy)
+        validation_metrics["precision"].append(total_precision)
+        validation_metrics["recall"].append(total_recall)
+        validation_metrics["f1_micro"].append(total_f1_micro)
+        validation_metrics["f1_macro"].append(total_f1_macro)
+        validation_metrics["roc_auc"].append(total_roc_auc)
+        plot_metrics_subplots(validation_metrics, model_name)
 
     # Test the model
     model.eval()

@@ -1,6 +1,7 @@
 import os.path
 import random
 import shutil
+from collections import Counter
 from glob import glob
 from pathlib import Path
 
@@ -9,7 +10,8 @@ import numpy as np
 import pandas as pd
 import torch
 from PIL import Image
-from torch.utils.data import Dataset, random_split
+from torch.utils.data import (DataLoader, Dataset, WeightedRandomSampler,
+                              random_split)
 from torchvision import transforms
 from torchvision.datasets import OxfordIIITPet
 
@@ -63,3 +65,52 @@ class ImageDataset(Dataset):
 
     def get_target_names(self):
         return self.target_idx
+
+
+class BalancedDataLoader:
+    def __init__(
+            self,
+            dataset: ImageDataset,
+            batch_size: int
+    ):
+        self.dataset = dataset
+        self.batch_size = batch_size
+
+        # Кэшируем метки
+        self.labels = self._extract_labels()
+        self.sampler = self._create_sampler()
+        self.dataloader = self._create_dataloader()
+
+    def _extract_labels(self):
+        labels = list()
+        for i in range(len(self.dataset)):
+            if hasattr(self.dataset, 'targets'):  # For standard torchvision dataset
+                labels.append(self.dataset.targets[i])
+            else:
+                _, label = self.dataset[i]
+                labels.append(label)
+        return np.array(labels)
+
+    def _create_sampler(self):
+        class_counts = Counter(self.labels)
+        class_weights = {cls: 1.0 / count for cls, count in class_counts.items()}
+        sample_weights = [class_weights[label] for label in self.labels]
+
+        return WeightedRandomSampler(
+            weights=sample_weights,
+            num_samples=len(sample_weights),
+            replacement=True
+        )
+
+    def _create_dataloader(self):
+        return DataLoader(
+            self.dataset,
+            batch_size=self.batch_size,
+            sampler=self.sampler
+        )
+
+    def __iter__(self):
+        return iter(self.dataloader)
+
+    def __len__(self):
+        return len(self.dataloader)
