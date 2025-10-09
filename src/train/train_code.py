@@ -464,7 +464,7 @@ def train(
         running_loss = 0.0
 
         for batch_idx, (data, target) in enumerate(train_loader):
-            data, target = data.to(device), target.to(device)
+            data, target = data.to(device, non_blocking=True), target.to(device, non_blocking=True)
 
             # Zero the parameter gradients
             optimizer.zero_grad()
@@ -501,7 +501,7 @@ def train(
         with torch.no_grad():
             for data, target in val_loader:
                 batch_numbers += 1
-                data, target = data.to(device), target.to(device)
+                data, target = data.to(device, non_blocking=True), target.to(device, non_blocking=True)
                 outputs = model(data)
                 loss = criterion(outputs, target)
 
@@ -559,7 +559,7 @@ def train(
 
     with torch.no_grad():
         for data, target in test_loader:
-            data, target = data.to(device), target.to(device)
+            data, target = data.to(device, non_blocking=True), target.to(device, non_blocking=True)
             outputs = model(data)
             loss = criterion(outputs, target)
 

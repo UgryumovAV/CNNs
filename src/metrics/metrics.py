@@ -19,8 +19,11 @@ class Metrics:
 
 
 def calculate_metrics(predicted: torch.Tensor, target: torch.Tensor) -> Metrics:
-    predicted = predicted.cpu()
-    target = target.cpu()
+    # predicted = predicted.cpu()
+    # target = target.cpu()
+    predicted = predicted.to("cpu", non_blocking = True)
+    target = target.to("cpu", non_blocking = True)
+
     result = Metrics()
     # result.precision = precision_score(target, predicted, average='macro')
     # result.recall = recall_score(target, predicted, average='macro')

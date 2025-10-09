@@ -1,19 +1,11 @@
-import os.path
-import random
-import shutil
 from collections import Counter
-from glob import glob
 from pathlib import Path
 
-import cv2
 import numpy as np
 import pandas as pd
-import torch
 from PIL import Image
-from torch.utils.data import (DataLoader, Dataset, WeightedRandomSampler,
-                              random_split)
+from torch.utils.data import DataLoader, Dataset, WeightedRandomSampler
 from torchvision import transforms
-from torchvision.datasets import OxfordIIITPet
 
 
 class ImageDataset(Dataset):
@@ -106,7 +98,9 @@ class BalancedDataLoader:
         return DataLoader(
             self.dataset,
             batch_size=self.batch_size,
-            sampler=self.sampler
+            sampler=self.sampler,
+            pin_memory=True,
+            num_workers=8
         )
 
     def __iter__(self):
